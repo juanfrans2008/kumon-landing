@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KumonRegistro — Control de tiempo para tu centro Kumon</title>
+<meta name="description" content="Controla el tiempo de cada alumno desde el iPad. Semáforo automático, alarma incluida. Ya funciona en 2 centros Kumon en Hermosillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--k:#00C4CC;--kd:#009aa0;--black:#080c0d;--white:#fff;--gray:#f4fafa;--text:#1a2a2c;--sub:#4a6a6e;--border:#daeced}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);overflow-x:hidden}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:rgba(8,12,13,0.93);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,196,204,0.15)}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;color:#fff;letter-spacing:-.02em}
+.nav-logo span{color:var(--k)}
+.nav-cta{background:var(--k);color:var(--black);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.875rem;padding:.6rem 1.25rem;border-radius:100px;border:none;cursor:pointer;text-decoration:none;transition:background .2s}
+.nav-cta:hover{background:var(--kd)}
+
+.hero{min-height:100vh;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7rem 2rem 5rem;position:relative;overflow:hidden;text-align:center}
+.hero::before{content:'';position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(0,196,204,0.12) 0%,transparent 70%);pointer-events:none}
+.badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,196,204,0.1);border:1px solid rgba(0,196,204,0.3);color:var(--k);font-size:.8rem;font-weight:600;letter-spacing:.05em;padding:.4rem 1rem;border-radius:100px;margin-bottom:2rem;text-transform:uppercase}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.5rem,6vw,4.5rem);color:#fff;line-height:1.05;letter-spacing:-.03em;max-width:800px;margin-bottom:1.5rem}
+.hero h1 span{color:var(--k)}
+.hero>p{font-size:clamp(1rem,2vw,1.2rem);color:rgba(255,255,255,.6);max-width:520px;line-height:1.7;margin-bottom:2.5rem}
+.btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.btn-wa{display:inline-flex;align-items:center;gap:.5rem;background:#25D366;color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:1rem;padding:.875rem 2rem;border-radius:100px;border:none;cursor:pointer;text-decoration:none;transition:transform .2s,background .2s}
+.btn-wa:hover{background:#1eb857;transform:translateY(-1px)}
+.btn-out{display:inline-flex;align-items:center;background:transparent;color:rgba(255,255,255,.7);font-family:'DM Sans',sans-serif;font-weight:500;font-size:1rem;padding:.875rem 2rem;border-radius:100px;border:1px solid rgba(255,255,255,.2);cursor:pointer;text-decoration:none;transition:border-color .2s,color .2s}
+.btn-out:hover{border-color:var(--k);color:var(--k)}
+
+.demo{margin-top:4rem;width:100%;max-width:680px;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.dc{background:rgba(255,255,255,.05);border-radius:18px;padding:1.25rem;text-align:left;border:2px solid transparent}
+.dc.g{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.05)}
+.dc.y{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.05);animation:py 2s ease-in-out infinite}
+.dc.r{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.06);animation:pr 1s ease-in-out infinite}
+@keyframes py{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
+@keyframes pr{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+.dot{width:10px;height:10px;border-radius:50%;margin-bottom:.75rem}
+.g .dot{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.8)}
+.y .dot{background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.8)}
+.r .dot{background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,1)}
+.dn{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:#fff;margin-bottom:.25rem}
+.dt{font-size:1.4rem;font-weight:600;margin-bottom:.25rem}
+.g .dt{color:#22c55e}.y .dt{color:#f59e0b}.r .dt{color:#ef4444}
+.dl{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.g .dl{color:rgba(34,197,94,.7)}.y .dl{color:rgba(245,158,11,.7)}.r .dl{color:rgba(239,68,68,.7)}
+
+/* social proof bar */
+.proof-bar{background:var(--k);padding:.9rem 2rem;text-align:center}
+.proof-bar p{font-size:.9rem;font-weight:600;color:var(--black);letter-spacing:.01em}
+.proof-bar span{font-weight:800}
+
+section{padding:5rem 2rem}
+.container{max-width:1080px;margin:0 auto}
+.stag{font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--k);margin-bottom:1rem}
+.stit{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.02em;line-height:1.1;color:var(--text);margin-bottom:1rem}
+.ssub{font-size:1.05rem;color:var(--sub);line-height:1.7;max-width:540px}
+
+.features{background:var(--white)}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem}
+.fc{background:var(--gray);border:1px solid var(--border);border-radius:20px;padding:1.75rem;transition:transform .2s,border-color .2s}
+.fc:hover{transform:translateY(-3px);border-color:var(--k)}
+.fi{width:44px;height:44px;border-radius:12px;background:rgba(0,196,204,.1);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1rem}
+.fc h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--text);margin-bottom:.5rem}
+.fc p{font-size:.9rem;color:var(--sub);line-height:1.6}
+
+/* video section */
+.video-section{background:var(--gray)}
+.video-placeholder{margin-top:2.5rem;background:var(--black);border-radius:24px;aspect-ratio:16/9;max-width:780px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;border:2px dashed rgba(0,196,204,.3);cursor:default}
+.play-icon{width:72px;height:72px;border-radius:50%;background:rgba(0,196,204,.15);border:2px solid rgba(0,196,204,.4);display:flex;align-items:center;justify-content:center;font-size:1.8rem}
+.video-placeholder p{color:rgba(255,255,255,.4);font-size:.9rem;font-weight:500}
+.video-placeholder span{color:var(--k);font-size:.8rem}
+
+.how{background:var(--white)}
+.steps{display:flex;flex-direction:column;gap:1.25rem;margin-top:3rem;max-width:600px}
+.step{display:flex;align-items:flex-start;gap:1.25rem}
+.snum{width:36px;height:36px;border-radius:50%;flex-shrink:0;background:var(--k);color:var(--black);font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.step h4{font-weight:600;font-size:.95rem;color:var(--text);margin-bottom:.25rem}
+.step p{font-size:.875rem;color:var(--sub);line-height:1.6}
+
+/* testimonial */
+.testimonial-section{background:var(--gray)}
+.tcard{background:var(--white);border:1px solid var(--border);border-radius:24px;padding:2rem 2.5rem;max-width:620px;position:relative}
+.tcard::before{content:'"';font-family:'Syne',sans-serif;font-size:5rem;line-height:1;color:var(--k);opacity:.3;position:absolute;top:.5rem;left:1.5rem}
+.tcard p{font-size:1.1rem;color:var(--text);line-height:1.7;font-style:italic;margin-bottom:1.25rem;padding-top:1.5rem}
+.tauthor{display:flex;align-items:center;gap:.75rem}
+.tavatar{width:40px;height:40px;border-radius:50%;background:var(--k);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.9rem;color:var(--black)}
+.tname{font-weight:600;font-size:.9rem;color:var(--text)}
+.trole{font-size:.8rem;color:var(--sub)}
+
+/* pricing */
+.pricing{background:var(--white)}
+.price-single{max-width:520px;margin-top:3rem;background:var(--gray);border:2px solid var(--k);border-radius:28px;padding:2.5rem;position:relative;overflow:hidden}
+.price-single::before{content:'MÁS POPULAR';position:absolute;top:1rem;right:-2rem;background:var(--k);color:var(--black);font-size:.65rem;font-weight:800;letter-spacing:.1em;padding:.3rem 3rem;transform:rotate(35deg)}
+.price-single h3{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--text);margin-bottom:.5rem}
+.price-single>p{font-size:.9rem;color:var(--sub);margin-bottom:2rem;line-height:1.5}
+.price-row{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;border-bottom:1px solid var(--border)}
+.price-row:last-of-type{border-bottom:none}
+.price-row-label{font-size:.95rem;color:var(--sub)}
+.price-row-label strong{display:block;font-weight:600;color:var(--text);font-size:1rem}
+.price-row-amount{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--text)}
+.price-row-amount span{font-size:.8rem;font-weight:500;color:var(--sub)}
+.price-total{margin-top:1.5rem;padding:1rem 1.25rem;background:rgba(0,196,204,.08);border-radius:14px;display:flex;align-items:center;justify-content:space-between}
+.price-total p{font-size:.85rem;color:var(--sub)}
+.price-total strong{font-size:.9rem;color:var(--k);font-weight:700}
+.price-list{margin-top:1.5rem;list-style:none;display:flex;flex-direction:column;gap:.6rem}
+.price-list li{font-size:.875rem;color:var(--sub);display:flex;align-items:center;gap:.5rem}
+.price-list li::before{content:'✓';color:var(--k);font-weight:700}
+
+/* FAQ */
+.faq-section{background:var(--gray)}
+.faqs{display:flex;flex-direction:column;gap:.75rem;margin-top:2.5rem;max-width:680px}
+.faq{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.faq-q{width:100%;text-align:left;padding:1.1rem 1.5rem;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.95rem;color:var(--text)}
+.faq-q .arr{font-size:1.1rem;color:var(--k);transition:transform .25s;flex-shrink:0}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s ease;padding:0 1.5rem;font-size:.875rem;color:var(--sub);line-height:1.7}
+.faq.open .faq-a{max-height:200px;padding:.25rem 1.5rem 1.1rem}
+.faq.open .arr{transform:rotate(180deg)}
+
+/* CTA */
+.ctas{background:var(--black);padding:6rem 2rem;text-align:center}
+.ctas h2{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2rem,5vw,3.5rem);color:#fff;letter-spacing:-.03em;line-height:1.1;margin-bottom:1rem}
+.ctas h2 span{color:var(--k)}
+.ctas>div>p{color:rgba(255,255,255,.5);font-size:1.05rem;margin-bottom:2.5rem}
+footer{background:var(--black);border-top:1px solid rgba(255,255,255,.07);padding:1.5rem 2rem;text-align:center;font-size:.8rem;color:rgba(255,255,255,.3)}
+footer span{color:var(--k)}
+.waf{position:fixed;bottom:1.5rem;right:1.5rem;z-index:200;width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,.4);cursor:pointer;text-decoration:none;transition:transform .2s}
+.waf:hover{transform:scale(1.1)}
+@media(max-width:600px){.demo{grid-template-columns:1fr;max-width:300px}nav{padding:1rem}.price-single::before{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Kumon<span>Registro</span></div>
+  <a href="https://wa.me/526624333876?text=Hola,%20me%20interesa%20KumonRegistro" class="nav-cta" target="_blank">Contactar</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">🎓 Diseñado para centros Kumon en México</div>
+  <h1>Tu centro Kumon,<br><span>siempre a tiempo.</span></h1>
+  <p>Controla el tiempo de cada alumno desde el iPad. Semáforo automático, alarma incluida. Sin cronómetros, sin conflictos con los papás.</p>
+  <div class="btns">
+    <a href="https://wa.me/526624333876?text=Hola,%20quiero%20KumonRegistro%20para%20mi%20centro" class="btn-wa" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Quiero mi app
+    </a>
+    <a href="#features" class="btn-out">Ver funciones</a>
+  </div>
+  <div class="demo">
+    <div class="dc g"><div class="dot"></div><div class="dn">Sofía R.</div><div class="dt">18:42</div><div class="dl">Trabajando</div></div>
+    <div class="dc y"><div class="dot"></div><div class="dn">Mateo L.</div><div class="dt">04:15</div><div class="dl">¡Poco tiempo!</div></div>
+    <div class="dc r"><div class="dot"></div><div class="dn">Ana G.</div><div class="dt">+01:30</div><div class="dl">¡Tiempo!</div></div>
+  </div>
+</div>
+
+<!-- SOCIAL PROOF BAR -->
+<div class="proof-bar">
+  <p>✅ Ya funciona en <span>2 centros Kumon en Hermosillo</span> — y creciendo</p>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="container">
+    <p class="stag">Funciones</p>
+    <h2 class="stit">Todo lo que necesitas,<br>nada que no uses.</h2>
+    <p class="ssub">Diseñado para el flujo diario de un centro Kumon.</p>
+    <div class="fg">
+      <div class="fc"><div class="fi">🚦</div><h3>Semáforo automático</h3><p>Verde, amarillo y rojo según el tiempo. De un vistazo sabes exactamente quién necesita salir.</p></div>
+      <div class="fc"><div class="fi">🔔</div><h3>Alarma al terminar</h3><p>Suena automáticamente cuando se acaba el tiempo. Compatible con iPad y iPhone iOS.</p></div>
+      <div class="fc"><div class="fi">⏱️</div><h3>Timer por alumno</h3><p>Cada alumno tiene su tiempo configurado individualmente. De 1 a 120 minutos.</p></div>
+      <div class="fc"><div class="fi">📋</div><h3>Historial del día</h3><p>Registro de entradas y salidas con hora exacta y duración de cada sesión.</p></div>
+      <div class="fc"><div class="fi">🔒</div><h3>Acceso por PIN</h3><p>PIN de kiosco para el iPad y PIN de manager para configuración. Separados y seguros.</p></div>
+      <div class="fc"><div class="fi">📱</div><h3>Optimizado para iPad</h3><p>Se instala directo en el iPad sin App Store. Funciona en pantalla completa.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="video-section">
+  <div class="container">
+    <p class="stag">Demo</p>
+    <h2 class="stit">Míralo en acción.</h2>
+    <p class="ssub">Así se ve el día a día en un centro Kumon con KumonRegistro.</p>
+    <div class="video-placeholder">
+      <div class="play-icon">▶</div>
+      <p>Video demo próximamente</p>
+      <span>Mientras tanto, escríbenos y te hacemos una demo en vivo</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="container">
+    <p class="stag">¿Cómo funciona?</p>
+    <h2 class="stit">En 3 pasos.</h2>
+    <div class="steps">
+      <div class="step"><div class="snum">1</div><div><h4>Configuras tus alumnos</h4><p>Agrega cada alumno con su tiempo asignado desde el panel manager. Solo tú tienes acceso con tu PIN.</p></div></div>
+      <div class="step"><div class="snum">2</div><div><h4>El alumno llega y toca su nombre</h4><p>El iPad está en la entrada. Al llegar, el alumno toca su nombre y el timer arranca automáticamente.</p></div></div>
+      <div class="step"><div class="snum">3</div><div><h4>La alarma avisa cuando es tiempo</h4><p>El semáforo cambia a rojo y suena la alarma. Registras la salida y queda guardado en el historial.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testimonial-section">
+  <div class="container">
+    <p class="stag">Lo que dicen</p>
+    <h2 class="stit">Centros que ya lo usan.</h2>
+    <div class="tcard" style="margin-top:2.5rem">
+      <p>Antes tenía que estar pendiente del reloj todo el tiempo y los papás se quejaban de los retrasos. Ahora el iPad avisa solo y todo fluye mejor. Los papás llegan, ven que hay control y confían más.</p>
+      <div class="tauthor">
+        <div class="tavatar">K</div>
+        <div>
+          <div class="tname">Directora</div>
+          <div class="trole">Kumon Villa de Parras · Hermosillo, Sonora</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <p class="stag">Inversión</p>
+    <h2 class="stit">Precio claro,<br>sin sorpresas.</h2>
+    <p class="ssub">Un solo plan que incluye todo. Así funciona:</p>
+    <div class="price-single">
+      <h3>KumonRegistro — Plan completo</h3>
+      <p>Todo lo que necesitas para tener tu centro bajo control desde el primer día.</p>
+      <div class="price-row">
+        <div class="price-row-label"><strong>Configuración inicial</strong>Pago único, una sola vez</div>
+        <div class="price-row-amount">$1,000 <span>MXN</span></div>
+      </div>
+      <div class="price-row">
+        <div class="price-row-label"><strong>Mantenimiento mensual</strong>Por sucursal · sin permanencia</div>
+        <div class="price-row-amount">$250 <span>MXN/mes</span></div>
+      </div>
+      <div class="price-total">
+        <p>Ejemplo: 2 sucursales = $1,000 arranque + $500/mes</p>
+        <strong>Sin contratos</strong>
+      </div>
+      <ul class="price-list">
+        <li>Setup completo y capacitación incluida</li>
+        <li>Alumnos ilimitados por sucursal</li>
+        <li>Soporte por WhatsApp</li>
+        <li>Actualizaciones y mejoras continuas</li>
+        <li>Cancela cuando quieras</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <div class="container">
+    <p class="stag">Preguntas frecuentes</p>
+    <h2 class="stit">Todo lo que quieres saber.</h2>
+    <div class="faqs">
+      <div class="faq">
+        <button class="faq-q" onclick="toggle(this)">¿Necesita internet para funcionar? <span class="arr">▾</span></button>
+        <div class="faq-a">Sí, necesita conexión a internet para guardar el historial y sincronizar los datos. Funciona con cualquier WiFi — la misma red que ya tienes en tu centro.</div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" onclick="toggle(this)">¿Cuántos alumnos puedo agregar? <span class="arr">▾</span></button>
+        <div class="faq-a">Alumnos ilimitados. Puedes agregar, editar o desactivar alumnos en cualquier momento desde el panel manager sin costo adicional.</div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" onclick="toggle(this)">¿Funciona en cualquier iPad? <span class="arr">▾</span></button>
+        <div class="faq-a">Funciona en cualquier iPad con Safari actualizado. No requiere descarga de App Store. Se instala directo como acceso directo en la pantalla de inicio.</div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" onclick="toggle(this)">¿Qué pasa si tengo más de 2 sucursales? <span class="arr">▾</span></button>
+        <div class="faq-a">Sin problema. Cada sucursal adicional tiene un costo de $250 MXN/mes. La configuración inicial de $1,000 solo se cobra una vez sin importar cuántas sucursales tengas.</div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" onclick="toggle(this)">¿Puedo cancelar el servicio? <span class="arr">▾</span></button>
+        <div class="faq-a">Sí, puedes cancelar en cualquier momento sin penalización. Solo avísanos por WhatsApp con un mes de anticipación.</div>
+      </div>
+      <div class="faq">
+        <button class="faq-q" onclick="toggle(this)">¿Qué incluye el soporte mensual? <span class="arr">▾</span></button>
+        <div class="faq-a">Soporte directo por WhatsApp, corrección de errores, actualizaciones de la app y nuevas funciones que se van agregando según las necesidades de los centros.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<div class="ctas">
+  <div class="container">
+    <h2>¿Listo para ordenar<br><span>tu centro Kumon?</span></h2>
+    <p>Escríbenos por WhatsApp y lo tenemos listo esta semana.</p>
+    <a href="https://wa.me/526624333876?text=Hola,%20quiero%20KumonRegistro%20para%20mi%20centro" class="btn-wa" target="_blank" style="font-size:1.1rem;padding:1rem 2.5rem;display:inline-flex">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="margin-right:8px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Escribir por WhatsApp
+    </a>
+  </div>
+</div>
+
+<footer><p>© 2025 KumonRegistro · Hecho en Hermosillo por <span>Drift</span></p></footer>
+
+<a href="https://wa.me/526624333876?text=Hola,%20me%20interesa%20KumonRegistro" class="waf" target="_blank">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+function toggle(btn){
+  const faq = btn.parentElement;
+  const isOpen = faq.classList.contains('open');
+  document.querySelectorAll('.faq').forEach(f=>f.classList.remove('open'));
+  if(!isOpen) faq.classList.add('open');
+}
+</script>
+</body>
+</html>
